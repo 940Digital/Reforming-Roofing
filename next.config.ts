@@ -14,6 +14,12 @@ const nextConfig: NextConfig = {
       { source: "/services/residential-roof-repair", destination: "/services/roof-damage-repair", permanent: true },
       { source: "/services/home-renovations", destination: "/services/remodeling", permanent: true },
       { source: "/services/painting", destination: "/services/general-contracting", permanent: true },
+      // Old addresses from the previous site, redirected on 2026-12-01.
+      { source: "/roofing-services/roof-repairs/roof-leak", destination: "/services/roof-damage-repair", permanent: true },
+      { source: "/roofing-services/shingle-roofing", destination: "/services/shingle-roofing", permanent: true },
+      { source: "/roofing-services/roof-repairs/storm-damage-repairs", destination: "/services/storm-damage-roof-repair", permanent: true },
+      { source: "/service-page/roof-inspection", destination: "/services/roof-inspection", permanent: true },
+      { source: "/book-online", destination: "/contact", permanent: true },
     ];
   },
 };
