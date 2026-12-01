@@ -105,7 +105,9 @@ export function ContactForm({ mock = false }: { mock?: boolean }) {
           </label>
         </div>
 
-        {!mock && <div className="sm:col-span-2 [&_altcha-widget]:[--altcha-border-radius:0] [&_altcha-widget]:[--altcha-color-border:rgba(4,45,88,0.2)] [&_altcha-widget]:[--altcha-color-border-focus:#095798] [&_altcha-widget]:[--altcha-max-width:100%]">
+        {/* min-h holds the widget's rendered height (about 75px) before its script loads, so the
+            button and the whole hero don't jump when it appears (was a 0.21 layout shift on desktop). */}
+        {!mock && <div className="min-h-[76px] sm:col-span-2 [&_altcha-widget]:[--altcha-border-radius:0] [&_altcha-widget]:[--altcha-color-border:rgba(4,45,88,0.2)] [&_altcha-widget]:[--altcha-color-border-focus:#095798] [&_altcha-widget]:[--altcha-max-width:100%]">
           <altcha-widget challenge="/api/altcha-challenge" name="altcha" hidelogo />
         </div>}
 
