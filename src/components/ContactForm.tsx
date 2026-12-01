@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { business } from "@/config/business";
 import { track, trackerSessionId } from "@/lib/analytics";
 
@@ -32,6 +32,17 @@ type Status = { kind: "idle" | "sending" | "ok" | "err"; text?: string };
 export function ContactForm({ mock = false }: { mock?: boolean }) {
   const form = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+
+  // The widget's stylesheet is added after the page has drawn. As a <link> inside the page it held back
+  // everything below it (the form fields and the rest of the page) until it loaded, so the hero grew
+  // 375px and the page jumped (a 0.27 layout shift on desktop). The widget only appears later anyway.
+  useEffect(() => {
+    if (mock || document.querySelector('link[href="/altcha.css"]')) return;
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "/altcha.css";
+    document.head.appendChild(css);
+  }, [mock]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -74,12 +85,7 @@ export function ContactForm({ mock = false }: { mock?: boolean }) {
 
   return (
     <>
-      {!mock && (
-        <>
-          <Script src="/js/altcha.min.js" type="module" strategy="lazyOnload" />
-          <link rel="stylesheet" href="/altcha.css" />
-        </>
-      )}
+      {!mock && <Script src="/js/altcha.min.js" type="module" strategy="lazyOnload" />}
 
       <form ref={form} id="inspection-request" onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2">
         {/* Two required fields and one optional box: every extra field costs leads. Town, email and the job
