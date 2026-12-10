@@ -2,6 +2,7 @@
 // Same pipeline as 940digital.com's live contact form.
 import { verifySolution } from "altcha-lib/v1";
 import { business } from "@/config/business";
+import { checkFormLimits } from "@/lib/formGuard";
 import { altchaKey, resendKey } from "@/lib/formKeys";
 import { recordFormSend } from "@/lib/recordFormSend";
 
@@ -40,6 +41,9 @@ export async function POST(req: Request) {
     verified = false;
   }
   if (!verified) return json({ error: "verification failed" }, 400);
+
+  const limited = await checkFormLimits({ site: "roofingreformation", secret: altchaKey(), ip: req.headers.get("x-real-ip") ?? "unknown", token: altcha });
+  if (limited) return json({ error: "too many submissions, please try again later" }, 429);
 
   // Kept plain on purpose so spam filters (Rob's inbox is Zoho) have nothing to score: a full HTML document
   // with a matching plain-text part, no links, no images, no tracking. Sender auth (DKIM/SPF/DMARC on
