@@ -5,6 +5,7 @@ import { business } from "@/config/business";
 import { checkFormLimits } from "@/lib/formGuard";
 import { altchaKey, resendKey } from "@/lib/formKeys";
 import { recordFormSend } from "@/lib/recordFormSend";
+import { forwardHipRidgeTest } from "@/lib/hipRidgeTest";
 
 type ContactBody = {
   name?: string;
@@ -90,6 +91,9 @@ export async function POST(req: Request) {
     }
     // Delivered: record it as a lead before answering (a serverless function may stop once it has replied).
     await recordFormSend({ sessionId: t940_session, form: "inspection-request", path: "/contact" });
+    // Test pilot only. Never change the success of an already delivered email.
+    const hipRidgeTest = await forwardHipRidgeTest(lead, altcha);
+    if (hipRidgeTest === "failed") console.warn("Hip & Ridge test receiver did not acknowledge delivery");
     return json({ ok: true }, 200);
   } catch (err) {
     console.error("Contact form error:", err);
